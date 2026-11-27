@@ -172,9 +172,9 @@ const SignPage = () => {
               />
 
               <div className="mt-2 text-xs text-gray-500">
-                <p>- Minimum 6 characters.</p>
-                <p>- At least one uppercase letter (A-Z).</p>
-                <p>- At least one lowercase letter (a-z).</p>
+                <p>Minimum 6 characters.</p>
+                <p>At least one uppercase letter (A-Z).</p>
+                <p>At least one lowercase letter (a-z).</p>
               </div>
             </div>
 
