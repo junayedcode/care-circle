@@ -67,6 +67,17 @@ export const auth = betterAuth({
     client: mongoClient,
   }),
 
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+      // Email/password signups are not email-verified in this app, so the
+      // default local-verification gate would block linking a Google identity
+      // to an existing account that uses the same email address.
+      requireLocalEmailVerified: false,
+    },
+  },
+
   trustedOrigins: [
     "http://localhost:3000",
     "https://care-circle-navy-one.vercel.app",
