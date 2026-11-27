@@ -170,6 +170,12 @@ const SignPage = () => {
                 minLength={6}
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100 transition text-gray-800"
               />
+
+              <div className="mt-2 text-xs text-gray-500">
+                <p>- Minimum 6 characters.</p>
+                <p>- At least one uppercase letter (A-Z).</p>
+                <p>- At least one lowercase letter (a-z).</p>
+              </div>
             </div>
 
             {/* Profile Image URL */}
