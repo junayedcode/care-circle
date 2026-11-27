@@ -42,6 +42,19 @@ const SignPage = () => {
       const password = formData.get("password");
       const image = formData.get("image");
 
+      // At least 6 characters, with one uppercase and one lowercase letter.
+      if (
+        typeof password !== "string" ||
+        password.length < 6 ||
+        !/[A-Z]/.test(password) ||
+        !/[a-z]/.test(password)
+      ) {
+        toast.error(
+          "Password must be at least 6 characters and include an uppercase letter and a lowercase letter."
+        );
+        return;
+      }
+
       const { data, error } = await authClient.signUp.email({
         name,
         email,

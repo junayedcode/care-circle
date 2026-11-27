@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
@@ -18,16 +19,19 @@ if (!process.env.BETTER_AUTH_SECRET) {
 // (dev HMR, separate route workers). Caching on globalThis keeps a single
 // connection pool instead of leaking a new client each time.
 //
-// serverSelectionTimeoutMS is shortened from the 30s driver default: if Atlas
-// is paused or unreachable, a server render must fail fast (and fall back to
-// the signed-out view) instead of hanging until the function times out.
+// serverSelectionTimeoutMS is shortened from the 30s driver default so a server
+// render can fail fast (and fall back to the signed-out view) when Atlas is
+// unreachable. It must still be long enough for a cold Vercel function to
+// complete its first TLS handshake with Atlas: at 5s the very first auth request
+// on a fresh instance could time out, which closes the topology and makes every
+// later request on that instance fail with MongoTopologyClosedError.
 const globalForMongo = globalThis;
 
 const mongoClient =
   globalForMongo.__careCircleMongoClient ??
   new MongoClient(mongoUrl, {
-    serverSelectionTimeoutMS: 5000,
-    connectTimeoutMS: 5000,
+    serverSelectionTimeoutMS: 10000,
+    connectTimeoutMS: 10000,
     maxPoolSize: 10,
     retryWrites: true,
   });
@@ -70,6 +74,27 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    // Better Auth defaults to 8; the signup form requires 6.
+    minPasswordLength: 6,
+  },
+
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email") return;
+
+      const password = ctx.body?.password;
+
+      if (
+        typeof password !== "string" ||
+        !/[A-Z]/.test(password) ||
+        !/[a-z]/.test(password)
+      ) {
+        throw new APIError("BAD_REQUEST", {
+          message:
+            "Password must contain at least one uppercase letter and one lowercase letter.",
+        });
+      }
+    }),
   },
 
   user: {
